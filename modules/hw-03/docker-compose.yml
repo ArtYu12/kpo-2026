@@ -1,0 +1,37 @@
+services:
+  file-storing-service:
+    build:
+      context: .
+      dockerfile: file-storing-service/Dockerfile
+    environment:
+      STORAGE_DIR: /data/files
+      DB_URL: jdbc:h2:file:/data/db/storing
+    volumes:
+      - storing-data:/data
+
+  file-analysis-service:
+    build:
+      context: .
+      dockerfile: file-analysis-service/Dockerfile
+    environment:
+      STORING_URL: http://file-storing-service:8081
+      DB_URL: jdbc:h2:file:/data/db/analysis
+    volumes:
+      - analysis-data:/data
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      STORING_URL: http://file-storing-service:8081
+      ANALYSIS_URL: http://file-analysis-service:8082
+    depends_on:
+      - file-storing-service
+      - file-analysis-service
+
+volumes:
+  storing-data:
+  analysis-data:

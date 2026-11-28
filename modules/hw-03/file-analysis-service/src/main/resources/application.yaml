@@ -1,0 +1,18 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: file-analysis-service
+  main:
+    banner-mode: off
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/db/analysis}
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+
+services:
+  storing-url: ${STORING_URL:http://localhost:8081}
