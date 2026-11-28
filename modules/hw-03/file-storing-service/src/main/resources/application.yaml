@@ -1,0 +1,22 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: file-storing-service
+  main:
+    banner-mode: off
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/db/storing}
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+storage:
+  dir: ${STORAGE_DIR:./data/files}
