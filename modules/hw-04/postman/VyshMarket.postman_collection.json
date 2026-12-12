@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "VyshMarket",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "userId",
+      "value": "student-1"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts"
+      }
+    },
+    {
+      "name": "Deposit money",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts/deposit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 100\n}"
+        }
+      }
+    },
+    {
+      "name": "Read balance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts/balance"
+      }
+    },
+    {
+      "name": "Create order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 35.5,\n  \"description\": \"Notebook\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "    pm.collectionVariables.set('orderId', pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List orders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "Read order status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/orders/{{orderId}}"
+      }
+    },
+    {
+      "name": "Create order with insufficient funds",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "user_id",
+            "value": "{{userId}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 500,\n  \"description\": \"Headphones\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "    pm.collectionVariables.set('orderId', pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
