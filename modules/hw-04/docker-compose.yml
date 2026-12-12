@@ -1,0 +1,99 @@
+name: vyshmarket
+
+services:
+  gateway:
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    environment:
+      ORDERS_URL: http://orders-service:8081
+      PAYMENTS_URL: http://payments-service:8082
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - orders-service
+      - payments-service
+
+  orders-service:
+    build:
+      context: .
+      args:
+        SERVICE: orders-service
+    environment:
+      DB_URL: jdbc:postgresql://orders-db:5432/orders
+      DB_USER: market
+      DB_PASSWORD: market
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: market
+      RABBITMQ_PASSWORD: market
+    depends_on:
+      orders-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  payments-service:
+    build:
+      context: .
+      args:
+        SERVICE: payments-service
+    environment:
+      DB_URL: jdbc:postgresql://payments-db:5432/payments
+      DB_USER: market
+      DB_PASSWORD: market
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: market
+      RABBITMQ_PASSWORD: market
+    depends_on:
+      payments-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  orders-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: market
+    volumes:
+      - orders-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U market -d orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  payments-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: market
+    volumes:
+      - payments-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U market -d payments"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: market
+      RABBITMQ_DEFAULT_PASS: market
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    hostname: rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  orders-data:
+  payments-data:
+  rabbit-data:
